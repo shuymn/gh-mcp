@@ -1,15 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:best-practices", ":timezone(Asia/Tokyo)"],
+  "extends": ["github>shuymn/github-actions#main"],
   "gitIgnoredAuthors": [
     "gh-mcp-maintainer[bot] <217964833+gh-mcp-maintainer[bot]@users.noreply.github.com>"
   ],
-  "labels": ["dependencies"],
-  "postUpdateOptions": ["gomodTidy", "gomodUpdateImportPaths"],
-  "prHourlyLimit": 0,
-  "minimumReleaseAge": "3 days",
-  "internalChecksAsSuccess": true,
-  "reviewersFromCodeOwners": true,
   "assignAutomerge": true,
   "customManagers": [
     {
@@ -20,41 +14,19 @@
       ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "github/github-mcp-server"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^Taskfile\\.yml$/"],
-      "matchStrings": [
-        "GOLANGCI_LINT_VERSION: (?<currentValue>v?\\d+\\.\\d+\\.\\d+)"
-      ],
-      "datasourceTemplate": "github-releases",
-      "depNameTemplate": "golangci/golangci-lint"
     }
   ],
   "packageRules": [
     {
-      "description": "Propose each github-mcp-server release on its own branch so none is skipped",
+      "description": "Propose each github-mcp-server release on its own branch so none is skipped, and open the PR at once: the lock sync workflow runs on the PR",
       "matchDatasources": ["github-releases"],
       "matchPackageNames": ["github/github-mcp-server"],
       "allowedVersions": "<=v{{major}}.{{minor}}.{{add patch 1}} || v{{major}}.{{add minor 1}}.0 || v{{add major 1}}.0.0",
       "separateMultipleMajor": true,
       "separateMultipleMinor": true,
       "separateMinorPatch": true,
-      "branchTopic": "{{{depNameSanitized}}}-{{{newVersion}}}"
-    },
-    {
-      "matchPackageNames": ["!github/github-mcp-server"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "matchCurrentVersion": ">=1.0.0",
-      "automerge": true
-    },
-    {
-      "description": "GitHub Actions versioning does not support semver comparison ranges",
-      "matchManagers": ["github-actions"],
-      "matchDepTypes": ["action", "workflow"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "matchCurrentVersion": "/^v?[1-9]\\d*(?:\\.|$)/",
-      "automerge": true
+      "branchTopic": "{{{depNameSanitized}}}-{{{newVersion}}}",
+      "prCreation": "immediate"
     },
     {
       "matchDatasources": ["github-releases"],
